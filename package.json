@@ -1,0 +1,56 @@
+{
+  "name": "concept-lab",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start --port 8090",
+    "api": "node server/start.mjs",
+    "web": "expo start --web --port 8090",
+    "build:web": "expo export -p web",
+    "serve": "node server/start.mjs --web",
+    "check": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "demo": "npm run build:web && npm run serve",
+    "scene": "node scripts/scene.mjs",
+    "prestart": "npm run scene",
+    "preweb": "npm run scene",
+    "prebuild:web": "npm run scene",
+    "precheck": "npm run scene",
+    "test:ui": "playwright test",
+    "offline": "npm run build:web && node scripts/offline.mjs",
+    "build:native": "npm run scene && expo export --platform android --platform ios --output-dir artifacts/native",
+    "postinstall": "node scripts/scene.mjs",
+    "format": "prettier --single-quote --print-width 105 --write App.tsx \"src/{components,lab,notebook}/*.{ts,tsx}\" \"scene/*.ts\" \"server/*.mjs\" \"scripts/*.mjs\" \"tests/*.mjs\" playwright.config.mjs"
+  },
+  "dependencies": {
+    "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
+    "@expo/metro-runtime": "~58.0.19",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "expo": "~58.1.4",
+    "expo-constants": "~58.0.16",
+    "expo-font": "~58.0.12",
+    "expo-haptics": "~58.0.8",
+    "expo-status-bar": "~58.0.6",
+    "lucide-react-native": "^1.94.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-svg": "15.16.0",
+    "react-native-web": "~0.21.4",
+    "react-native-webview": "14.0.1",
+    "expo-crypto": "~58.0.9"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "typescript": "~6.0.3",
+    "esbuild": "0.28.2",
+    "@playwright/test": "1.66.1",
+    "prettier": "^3.5.3"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24.3.0"
+  },
+  "type": "module"
+}

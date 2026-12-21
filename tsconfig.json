@@ -1,0 +1,10 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "allowImportingTsExtensions": true,
+    "lib": ["DOM", "ES2022"],
+    "noEmit": true
+  },
+  "include": ["App.tsx","index.ts","src/**/*.tsx","src/**/*.ts","scene/**/*.ts"]
+}

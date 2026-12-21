@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Concept Lab",
+    "slug": "concept-lab",
+    "version": "1.0.0",
+    "userInterfaceStyle": "light",
+    "orientation": "default",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.conceptlab.simulator"
+    },
+    "android": {
+      "package": "app.conceptlab.simulator"
+    },
+    "web": {
+      "bundler": "metro",
+      "favicon": "./public/mark.png"
+    },
+    "icon": "./icon.png"
+  }
+}

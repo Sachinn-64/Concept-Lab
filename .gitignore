@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.expo/
+.env*
+*.sqlite*
+*.log
+artifacts/
+test-results/
+playwright-report/
