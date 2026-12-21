@@ -1,16 +1,33 @@
 # Concept Lab
 
-Concept Lab is a physics lab for JEE students. It runs on Android, iOS and the web. You can change one value, watch the motion, compare the measurements and save the setup to try again later.
+Concept Lab is an interactive physics lab for JEE students on **Android, iOS and the web**. Launch a projectile, swing a pendulum or stretch a spring. Change one value at a time, pause the motion and save experiments to compare later.
 
-**How to explain it in 30 seconds**
+[Run the app](#run-the-app) · [Screenshots](#screenshots) · [Try a demo](#try-a-demo) · [How it works](#how-the-app-works) · [Technology](#technology-guide) · [File guide](#file-guide) · [Tests and builds](#tests-and-builds)
 
-> Imagine a student who thinks a steeper launch always sends a ball farther. In Concept Lab, they can try two angles and check that prediction. React Native handles the controls, a shared TypeScript file calculates the results, and a canvas draws the motion. The notebook saves experiments on the device first. When the server is available, the app syncs them to SQLite.
+## Screenshots
 
-[Run the app](#run-the-app) · [Try a demo](#try-a-demo) · [Follow the code](#how-the-app-works) · [Technology guide](#technology-guide) · [File guide](#file-guide) · [Interview questions](#interview-questions) · [Tests and builds](#tests-and-builds)
+[![Projectile Motion on Earth paused at the top of a 45° launch, with the trajectory, playback controls, sliders and three result cards visible](docs/screenshots/projectile-earth.png)](docs/screenshots/projectile-earth.png)
+
+**Projectile Motion on Earth.** At 25 m/s and 45°, the ball reaches its highest point after 1.80 s. The cards below the scene show the full range of 63.71 m, maximum height of 15.93 m and flight time of 3.60 s.
+
+| Simple Pendulum · Moon | Spring Oscillator · Mars |
+| --- | --- |
+| [![Pendulum on the Moon with a dashed swing path and an arrow pointing in the direction of motion](docs/screenshots/pendulum-moon.png)](docs/screenshots/pendulum-moon.png) | [![Horizontal spring on Mars with a moving cart, velocity arrow and energy reading](docs/screenshots/spring-mars.png)](docs/screenshots/spring-mars.png) |
+| A 2 m pendulum released at 35° takes **7.15 s** to complete a swing cycle on the Moon. The same setup takes **2.90 s** on Earth. | With a 2 kg mass and a stiffness of 20 N/m, one cycle takes **1.99 s**. Switching planets changes the scenery while the horizontal motion stays the same. |
+
+### Mobile layout
+
+The four screenshots below show the offline web app at **414 × 896**. Select any screenshot to open the full-resolution image.
+
+| 1. Adjust | 2. Explore | 3. Save | 4. Replay |
+| :---: | :---: | :---: | :---: |
+| [![Mobile layout with launch controls and measurement cards beneath the animation](docs/screenshots/mobile-controls.png)](docs/screenshots/mobile-controls.png) | [![Theory panel with the range formula and a challenge comparing two angles](docs/screenshots/mobile-theory.png)](docs/screenshots/mobile-theory.png) | [![Save experiment dialog for the 60° high arc at 25 m/s](docs/screenshots/mobile-save.png)](docs/screenshots/mobile-save.png) | [![Local notebook with the 30° and 60° launches saved for comparison](docs/screenshots/mobile-notebook.png)](docs/screenshots/mobile-notebook.png) |
+
+Tap the **simulation title** to switch experiments, the **book** to open Theory and the **bookmark** to save the current setup. Open **Notebook** in the top bar and select a saved experiment to replay it.
 
 ## Run the app
 
-Open a terminal in the folder containing [package.json](package.json). Use **Node.js 24.3 or newer** with npm. The project also supports Node 22.18 or later in the 22.x series. Check with `node -v`.
+Open a terminal in the folder containing [package.json](package.json). Use **Node.js 24.3 or newer** with npm. The project also supports Node 22.18 or later in the 22.x series. Check with `node -v`. Node includes the SQLite support this project uses.
 
 ### Browser demo
 
@@ -33,13 +50,27 @@ After `npm install`, connect your computer and phone to the same trusted Wi-Fi. 
 
 For web development, keep the API running and use `npm run web` in the second terminal. Open [http://localhost:8090](http://localhost:8090).
 
-**If the simulation runs but the notebook says Offline**, check [the API health endpoint](http://localhost:3000/api/health) on your computer. It should return `{"status":"ok"}`. The phone normally gets your computer’s address from Metro. If needed, put `EXPO_PUBLIC_API_URL=http://192.168.1.20:3000` in `.env.local`, replace the example IP with your computer’s Wi-Fi address and restart Metro.
+### Offline demo
 
-**For a demo without a server**, run `npm run offline` and open `artifacts/Concept-Lab-offline.html`. It includes the animation, fonts and app code. The notebook stays in that browser.
+Run `npm run offline` and open `artifacts/Concept-Lab-offline.html` in a browser. The file contains the animation, fonts and app code. It works without a server and keeps saved experiments in that browser. Copying the HTML file to another device gives you a fresh notebook.
+
+### Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Node cannot load `node:sqlite` | Run `node -v` in the terminal that starts the server and switch to a supported Node version. |
+| Port 3000 is already in use | Open [the health endpoint](http://localhost:3000/api/health). If the Concept Lab demo is already running, reuse its API. |
+| Expo Go cannot open the QR code | Check that both devices share a Wi-Fi network, Metro is running on port 8090 and Expo Go supports SDK 58. |
+| The animation works but the notebook says **Offline** | Check for `{"status":"ok"}` at the health endpoint. The phone normally gets your computer’s address from Metro. To override it, set `EXPO_PUBLIC_API_URL=http://192.168.1.20:3000` in `.env.local` using your computer’s actual Wi-Fi address and restart Metro. |
+| The animation still shows an old change | Run `npm run scene` for an active Metro session. Rebuild the web or offline demo if you are viewing an exported copy. |
 
 ## Try a demo
 
-Start in **Projectile Motion** and choose **Theory → Load example**. Leave the speed at 25 m/s and Earth gravity at 9.81 m/s². Change only the launch angle.
+Recreate the two entries in the [mobile notebook screenshot](docs/screenshots/mobile-notebook.png).
+
+1. Start in **Projectile Motion** and choose **Theory → Load example**. Save it as **Low arc · 30°**.
+2. Change only the launch angle to **60°**. Keep the initial speed at 25 m/s and gravity at 9.81 m/s². Save this setup as **High arc · 60°**.
+3. Open **Notebook** and replay each entry. Compare both with the default **45°** launch by pressing **Reset**.
 
 | Launch angle | Range | Maximum height | Flight time |
 | --- | ---: | ---: | ---: |
@@ -105,7 +136,9 @@ A **WebView** is a small browser inside the phone app. An **iframe** is an embed
 | `seek` | App → scene | Jump to a point in the motion. A fraction of `0.5` means halfway through. |
 | `progress` | Scene → app | Move the timeline and update the time label. |
 
-The animation uses `requestAnimationFrame` to draw each frame. Playback loops after one flight or cycle. Dragging the timeline pauses it. You can watch at 0.25×, 0.5×, 1× or 2×. Opening a dialog or putting the app in the background suspends the animation.
+The animation uses `requestAnimationFrame` to draw each frame. It reuses the scenery until the planet or screen size changes. During playback, the scene reports progress to the timeline about ten times per second, independently of how often it draws.
+
+Playback loops after one flight or cycle. Dragging the timeline pauses it. You can watch at 0.25×, 0.5×, 1× or 2×. Opening a dialog or putting the app in the background suspends the animation.
 
 **Restart** plays the current settings from the beginning. **Reset** restores the selected experiment’s defaults on Earth. **Load example** applies the values in the theory challenge.
 
@@ -130,6 +163,17 @@ The animation uses `requestAnimationFrame` to draw each frame. Playback loops af
 
 **Notebook ownership.** Each installation or browser storage area gets a random key. The app stores it with the notebook and sends it in the `Authorization` header during sync. The server uses a SHA-256 hash of the key to identify the notebook. An Expo CLI login is separate from the notebook. If you clear local app data, you can lose access to saved entries. There is no account recovery or cross-device login. Keep sensitive data out of this demo.
 
+### Notebook API
+
+| Request | Purpose | Successful response |
+| --- | --- | --- |
+| `GET /api/health` | Check whether the server is reachable. | `{"status":"ok"}` |
+| `POST /api/sync` | Send changes or fetch the current notebook. Include `Content-Type: application/json` and `Authorization: Bearer <notebook-key>`. | A JSON object with an `entries` array, newest first. |
+
+**Retries.** If a reply gets lost, the app keeps the change pending. The next request uses the same experiment ID. The database allows one row per notebook and experiment ID, so a retry cannot create a duplicate. Requests time out after 4.8 seconds. Retry delays start at 2.5 seconds and double up to a maximum of 60 seconds.
+
+**Limits.** Each notebook holds up to 200 experiments. Names can contain up to 64 characters. The API accepts at most 400 changes and 256 KiB per request. If a batch would overflow the notebook, the server rolls it back and returns HTTP 409.
+
 ## Technology guide
 
 | Technology | What it does here |
@@ -148,7 +192,7 @@ The animation uses `requestAnimationFrame` to draw each frame. Playback loops af
 
 ## File guide
 
-Each link opens the file that owns that part of the project. For an interview, start with `App.tsx`, `model.ts`, `Stage.tsx` and `useNotebook.ts`.
+To follow one change from the screen to the simulation, start with [App.tsx](App.tsx), then read [model.ts](src/lab/model.ts) and [Stage.tsx](src/components/Stage.tsx). For saving and replay, start with [useNotebook.ts](src/notebook/useNotebook.ts).
 
 ### Screens and controls
 
@@ -193,90 +237,6 @@ Each link opens the file that owns that part of the project. For an interview, s
 | [tsconfig.json](tsconfig.json) | Strict TypeScript checks for the app, shared code and scene. |
 | [scripts/offline.mjs](scripts/offline.mjs) | Packs the exported web app, fonts, icon and license text into a single HTML file. |
 | [.gitignore](.gitignore) | Excludes installed packages, environment files, local databases, builds and test output from Git. |
-| [INTERVIEW.md](INTERVIEW.md) | A timed 90-second demo and extra questions to rehearse. |
-
-## Interview questions
-
-For answers you can say aloud, follow the [technical interview walkthrough](INTERVIEW.md#questions-to-rehearse). It traces a slider change, a paused animation and a save that loses its server reply.
-
-### Design and React
-
-**Try explaining one action.** Drag the launch angle from 30° to 60°. React remembers the new angle, the cards show a longer flight and the canvas draws a higher arc. [See how the slider, React state and Expo work together](INTERVIEW.md#react-and-expo).
-
-**1. How is the project divided?**
-
-React Native owns the screens and controls. The physics model calculates the numbers. The canvas draws the motion. The notebook handles storage and talks to a small Node.js server. You can demonstrate the first three parts even while the server is down, once the app has loaded.
-
-**2. Why use a WebView for the animation?**
-
-The phone and browser can run the same drawing code. That keeps the three experiments consistent across platforms. The trade-off is extra memory, startup time and a need to pass messages between the controls and the scene.
-
-**3. Which React hooks do you use, and why?**
-
-- `useState` holds values that change the screen, such as the selected experiment and play state.
-- `useRef` remembers the scene connection and latest position without redrawing the whole screen on each update.
-- `useEffect` starts and cleans up work such as event listeners, storage writes and network requests.
-- `useCallback` keeps the same message handlers between renders. This helps React skip unnecessary updates to the embedded scene.
-
-**4. What happens when someone drags a slider quickly?**
-
-`Stage` keeps the latest settings and cancels an older scheduled update when a newer one arrives. The scene draws its own frames and reports progress about ten times a second during normal playback. Only the timeline needs to update for each progress report.
-
-**5. What happens if the animation fails to load?**
-
-`Stage.tsx` waits up to eight seconds for `ready`. If that times out or the surface reports a failure, the user can tap **Reload scene**. When the new scene is ready, the app sends the last known position and current settings.
-
-### Physics and validation
-
-**Try pausing halfway.** A `seek` message with `fraction` set to `0.5` tells the drawing code to show the midpoint. For a 3.60-second flight, that means 1.80 seconds. [See how the controls talk to the canvas](INTERVIEW.md#animation-and-physics).
-
-**6. How are the projectile results calculated?**
-
-`calculate()` splits launch speed into horizontal speed `vx` and initial vertical speed `vy`. With gravity `g`, flight time is `2 × vy / g`, range is `vx × flight time` and maximum height is `vy² / (2 × g)`. The engine uses elapsed time to locate the ball along that path.
-
-**7. Why can the pendulum take longer than the formula in Theory predicts?**
-
-The displayed formula `T ≈ 2π√(L/g)` works best for small swings. For wider swings, `model.ts` uses a correction based on the release angle. The engine prepares a table of angles so it can quickly show the bob at any point, even when you drag the timeline backwards.
-
-**8. Why does doubling the spring amplitude quadruple energy?**
-
-Energy is `½ × stiffness × amplitude²`. Doubling the amplitude multiplies its square by four. The period `T = 2π√(mass/stiffness)` stays the same because amplitude does not appear in that formula.
-
-**9. Why validate data when the app already uses TypeScript?**
-
-TypeScript checks the code during development. Stored JSON, network replies and messages arrive while the app is running. `isSetup()` checks the mode, planet, switches and slider limits. `isSnapshot()` also checks the ID, name and timestamp. `parseNotice()` rejects invalid progress values outside 0 to 1.
-
-### Storage and reliability
-
-**Try a follow-up question.** What if you save experiment B and delete A while the server is still replying about A? [Walk through the late reply step by step](INTERVIEW.md#saving-and-syncing).
-
-**10. Why use both AsyncStorage and SQLite?**
-
-AsyncStorage lets the user reopen saved experiments without a connection. SQLite gives the server a persistent copy and lets it apply a batch of changes together. The server uses a single database file, which keeps the demo easy to run.
-
-**11. What if the server saves an experiment but the reply never arrives?**
-
-The device keeps the save pending and retries with the same ID. SQLite uses `(owner, id)` as its primary key and ignores a duplicate insert. Repeating the same request has the same effect as sending it once. This is called **idempotency**.
-
-**12. How does the app recover from a network failure?**
-
-A request times out after 4.8 seconds. The first retry waits 2.5 seconds, then 5, then 10, up to 60 seconds. This increasing delay is called **exponential backoff**. The user can also tap **Sync now**.
-
-**13. How do you prevent one bad save from corrupting the notebook?**
-
-The API checks the whole request before writing. It accepts up to 256 KiB and 400 changes per request. Experiment names can have up to 64 characters. If a batch would leave more than 200 experiments in the notebook, SQLite rolls back the batch and the API returns HTTP 409.
-
-### Extending the project
-
-The [testing and performance examples](INTERVIEW.md#testing-and-trade-offs) explain what the tests prove, what bundle size measures and what still needs a real device.
-
-**14. What would you change before launching this for a school?**
-
-Add student accounts, account recovery, protected credential storage, HTTPS, request limits and a way to resolve changes made on different devices. Test memory use and frame times on real phones before making performance claims.
-
-**15. How would you add a fourth simulation?**
-
-Start in `model.ts` with the mode, controls, theory, example and calculations. Add the drawing function in `engine.ts` and call it from `paint()`. Update the icons, results and planet behavior in `App.tsx` and `Parameters.tsx`. The current design expects three inputs and three results. A different count would also require changes to the types, validation and layout. Rebuild the scene and add model and browser tests.
 
 ## Tests and builds
 
@@ -292,5 +252,3 @@ Start in `model.ts` with the mode, controls, theory, example and calculations. A
 | `npm run format` | Rewrites the source files listed in the Prettier script with consistent formatting. |
 
 **Before the first browser test**, run `npm run build:web` and `npx playwright install chromium`. If Chromium is already installed, you can set `CHROMIUM_PATH` to its executable. [playwright.config.mjs](playwright.config.mjs) starts a separate server on port 3911 with an in-memory database. The browser tests simulate the phone message interface. Check touch controls, rotation and backgrounding on a real phone as well.
-
-For a timed rehearsal, follow the [90-second interview walkthrough](INTERVIEW.md#a-90-second-demo).
